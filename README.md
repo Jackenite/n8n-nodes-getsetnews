@@ -2,7 +2,7 @@
 
 This is an n8n community node. It lets you use [GetSetNews](https://getsetnews.com) email marketing in your n8n workflows.
 
-GetSetNews is email marketing and marketing automation: contacts, lists, tags, campaigns, automations, forms and popups.
+[GetsetNews](https://getsetnews.com) is an all-in-one AI email marketing, marketing automation, sales CRM, shared support inbox, website live chat and website analytics platform by DAK Apps. Send through your own SMTP server or Amazon SES. See all [GetsetNews integrations](https://getsetnews.com/integrations/).
 
 [n8n](https://n8n.io/) is a [fair-code licensed](https://docs.n8n.io/sustainable-use-license/) workflow automation platform.
 
@@ -57,7 +57,8 @@ Tested with n8n 2.x. Requires Node.js 20 or later.
 - [n8n community nodes documentation](https://docs.n8n.io/integrations/#community-nodes)
 - [GetSetNews API documentation](https://getsetnews.com/docs/api/)
 - [GetSetNews webhooks](https://getsetnews.com/docs/webhooks/)
-- [GetSetNews integrations](https://getsetnews.com/docs/integrations/)
+- [GetsetNews integrations](https://getsetnews.com/integrations/)
+- [GetsetNews integration docs](https://getsetnews.com/docs/integrations/)
 
 ## Development
 
