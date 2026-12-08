@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-getsetnews",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"description": "GetSetNews email marketing for n8n: add and update contacts, tags and events, and start workflows instantly on new contacts, opens, clicks, unsubscribes and more.",
 	"license": "MIT",
 	"homepage": "https://getsetnews.com/integrations/",

@@ -206,12 +206,21 @@ export class GetSetNews implements INodeType {
 			},
 			customFieldsField('contact', 'update'),
 			{
-				displayName: 'Reason',
-				name: 'reason',
-				type: 'string',
-				default: '',
+				displayName: 'Options',
+				name: 'options',
+				type: 'collection',
+				placeholder: 'Add Option',
+				default: {},
 				displayOptions: show('contact', 'unsubscribe'),
-				description: "Kept in the contact's consent history",
+				options: [
+					{
+						displayName: 'Reason',
+						name: 'reason',
+						type: 'string',
+						default: '',
+						description: "Kept in the contact's consent history",
+					},
+				],
 			},
 			{
 				displayName: 'Return All',
@@ -435,12 +444,22 @@ export class GetSetNews implements INodeType {
 				displayOptions: show('campaign', 'get'),
 			},
 			{
+				displayName: 'Return All',
+				name: 'returnAll',
+				type: 'boolean',
+				default: false,
+				displayOptions: show('campaign', 'getAll'),
+				description: 'Whether to return all results or only up to a given limit',
+			},
+			{
 				displayName: 'Limit',
 				name: 'limit',
 				type: 'number',
-				typeOptions: { minValue: 1, maxValue: 100 },
+				typeOptions: { minValue: 1 },
 				default: 50,
-				displayOptions: show('campaign', 'getAll'),
+				displayOptions: {
+					show: { resource: ['campaign'], operation: ['getAll'], returnAll: [false] },
+				},
 				description: 'Max number of results to return',
 			},
 
@@ -621,8 +640,8 @@ export class GetSetNews implements INodeType {
 						result = { deleted: true, id: contact.id, email: contact.email };
 					} else if (operation === 'unsubscribe') {
 						const email = this.getNodeParameter('email', i) as string;
-						const reason =
-							(this.getNodeParameter('reason', i, '') as string) || 'Unsubscribed through n8n';
+						const options = this.getNodeParameter('options', i, {}) as IDataObject;
+						const reason = (options.reason as string) || 'Unsubscribed through n8n';
 						const res = ((await getSetNewsApiRequest.call(this, 'POST', requestPath`/unsubscribe`, {
 							email,
 							reason,
@@ -690,15 +709,25 @@ export class GetSetNews implements INodeType {
 							requestPath`/campaigns/${id}`,
 						)) as IDataObject;
 					} else {
-						result = (await getSetNewsApiRequest.call(
-							this,
-							'GET',
-							requestPath`/campaigns`,
-							undefined,
-							{
-								limit: this.getNodeParameter('limit', i) as number,
-							},
-						)) as IDataObject[];
+						const returnAll = this.getNodeParameter('returnAll', i, false) as boolean;
+						const limit = returnAll ? Infinity : (this.getNodeParameter('limit', i) as number);
+						const campaigns: IDataObject[] = [];
+						// Newest first, at most 100 per request: `before` asks for the ones older than an ID
+						while (campaigns.length < limit) {
+							const pageSize = Math.min(100, limit - campaigns.length);
+							const qs: IDataObject = { limit: pageSize };
+							if (campaigns.length) qs.before = campaigns[campaigns.length - 1].id;
+							const page = ((await getSetNewsApiRequest.call(
+								this,
+								'GET',
+								requestPath`/campaigns`,
+								undefined,
+								qs,
+							)) ?? []) as IDataObject[];
+							campaigns.push(...page);
+							if (page.length < pageSize) break;
+						}
+						result = campaigns;
 					}
 				} else if (resource === 'automation') {
 					result = (await getSetNewsApiRequest.call(

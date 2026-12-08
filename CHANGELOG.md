@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1 (2026-12-08)
+
+Changes from n8n's review.
+
+- Campaign → Get Many: new Return All option, and Limit can be more than 100 (the node fetches every page).
+- Contact → Unsubscribe: Reason is now under Options.
+
 ## 1.0.0 (2026-12-03)
 
 First public release.

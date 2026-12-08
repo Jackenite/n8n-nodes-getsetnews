@@ -90,9 +90,28 @@ const run = async (params) => (await node.execute.call(context(params)))[0].map(
   r = await run({ resource: 'list', operation: 'getAll' }); assert(r.length >= 1); step('list get many');
   r = await run({ resource: 'campaign', operation: 'getAll', limit: 2 }); step(`campaign get many (${r.length})`);
   if (r[0]) { const c = await run({ resource: 'campaign', operation: 'get', campaignId: r[0].id }); assert.equal(c[0].id, r[0].id); step('campaign get'); }
+  r = await run({ resource: 'campaign', operation: 'getAll', returnAll: true });
+  assert.equal(new Set(r.map((c) => c.id)).size, r.length); step(`campaign return all (${r.length})`);
+  if (r.length > 1) {
+    const older = await http({ url: `${BASE}/campaigns`, qs: { limit: 1, before: r[0].id } });
+    assert.deepEqual(older.body.data.map((c) => c.id), [r[1].id]); step('campaign paging: before gives the next one');
+  }
+  {
+    // more than one request: 250 made-up campaigns behind the same cursor rules
+    const all = Array.from({ length: 250 }, (_, k) => ({ id: 250 - k }));
+    const many = async (params) => {
+      const ctx = context({ resource: 'campaign', operation: 'getAll', ...params });
+      ctx.helpers.httpRequestWithAuthentication = async (cred, { qs }) => ({ statusCode: 200, body: { status: 'success',
+        data: all.filter((c) => !qs.before || c.id < qs.before).slice(0, Math.min(100, qs.limit)) } });
+      return (await node.execute.call(ctx))[0].map((x) => x.json.id);
+    };
+    assert.deepEqual(await many({ returnAll: true }), all.map((c) => c.id));
+    assert.deepEqual(await many({ returnAll: false, limit: 150 }), all.slice(0, 150).map((c) => c.id));
+    step('campaign paging over several pages');
+  }
   r = await run({ resource: 'automation', operation: 'getAll' }); step(`automation get many (${r.length})`);
 
-  r = await run({ resource: 'contact', operation: 'unsubscribe', email, reason: 'n8n test' });
+  r = await run({ resource: 'contact', operation: 'unsubscribe', email, options: { reason: 'n8n test' } });
   assert.equal(r[0].status, 'unsubscribed'); step('contact unsubscribe');
 
   // a missing contact gives a clear error
