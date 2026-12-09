@@ -41,12 +41,21 @@ export class GetSetNewsTrigger implements INodeType {
 				options: EVENTS,
 			},
 			{
-				displayName: 'Only for Tag',
-				name: 'tag',
-				type: 'string',
-				default: '',
+				displayName: 'Options',
+				name: 'options',
+				type: 'collection',
+				placeholder: 'Add option',
+				default: {},
 				displayOptions: { show: { event: ['contact.tag_added'] } },
-				description: 'Leave empty to start for every tag',
+				options: [
+					{
+						displayName: 'Only for Tag',
+						name: 'tag',
+						type: 'string',
+						default: '',
+						description: 'Start only when this tag is added. Leave unset to start for every tag.',
+					},
+				],
 			},
 		],
 	};
@@ -101,7 +110,8 @@ export class GetSetNewsTrigger implements INodeType {
 		// GetSetNews sends one event per call; ignore anything that is not ours
 		if (body.event && body.event !== event) return {};
 		if (event === 'contact.tag_added') {
-			const want = String(this.getNodeParameter('tag', '') ?? '')
+			const options = this.getNodeParameter('options', {}) as IDataObject;
+			const want = String(options.tag ?? '')
 				.trim()
 				.toLowerCase();
 			if (

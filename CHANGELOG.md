@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2 (2026-12-10)
+
+Changes from n8n's review.
+
+- GetSetNews Trigger → Tag Added to Contact: Only for Tag is now under Options.
+
 ## 1.0.1 (2026-12-08)
 
 Changes from n8n's review.

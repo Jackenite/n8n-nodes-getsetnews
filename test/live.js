@@ -139,10 +139,12 @@ const run = async (params) => (await node.execute.call(context(params)))[0].map(
   const wh = (body, params) => trig.webhook.call(context(params, { getBodyData: () => body }));
   let w = await wh({ event: 'contact.created', contact: { email } }, { event: 'contact.created' });
   assert.equal(w.workflowData[0][0].json.contact.email, email); step('trigger: payload passed on');
-  w = await wh({ event: 'contact.tag_added', tag: 'other' }, { event: 'contact.tag_added', tag: 'vip' });
+  w = await wh({ event: 'contact.tag_added', tag: 'other' }, { event: 'contact.tag_added', options: { tag: 'vip' } });
   assert(!w.workflowData); step('trigger: tag filter skips other tags');
-  w = await wh({ event: 'contact.tag_added', tag: 'VIP' }, { event: 'contact.tag_added', tag: 'vip' });
+  w = await wh({ event: 'contact.tag_added', tag: 'VIP' }, { event: 'contact.tag_added', options: { tag: 'vip' } });
   assert(w.workflowData); step('trigger: tag filter keeps its tag');
+  w = await wh({ event: 'contact.tag_added', tag: 'any' }, { event: 'contact.tag_added', options: {} });
+  assert(w.workflowData); step('trigger: no tag option starts for every tag');
 
   console.log('ALL PASSED');
 })().catch((e) => { console.error('FAILED:', e.message); process.exit(1); });
